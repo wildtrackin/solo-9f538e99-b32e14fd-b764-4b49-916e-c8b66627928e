@@ -1,0 +1,7 @@
+# C++ core memory evidence (final static-runtime build)
+# date: 2026-12-11; binary: /workspace/core/build/solver
+peak RSS (wait4 rusage ru_maxrss): 10432 KiB = 10.19 MiB
+requirement: <= 32 MiB (32768 KiB) -> PASS
+hard cap check: `ulimit -v 32768; solver --selftest` -> exit 0, ALL CHECKS PASSED
+/proc sampling of selftest: peak VmSize ~5.75 MiB, VmRSS ~3.3 MiB (sampled)
+binary dynamic deps: libc.so.6 + ld-linux only (libgcc/libstdc++ statically linked)

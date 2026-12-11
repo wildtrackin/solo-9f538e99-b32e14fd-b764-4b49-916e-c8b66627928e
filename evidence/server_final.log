@@ -1,0 +1,9 @@
+==============================================================
+ Fast-charge bench listening on http://0.0.0.0:8080
+ web root : /workspace/web
+ data dir : /tmp/solo-develop.obuATptW/final-data (state.json persists across restarts)
+ C++ core : /workspace/core/build/solver [found]
+ grids    : 40 / 80 shells (fine N=80 authoritative)
+==============================================================
+
+[server] received SIGTERM, shutting down

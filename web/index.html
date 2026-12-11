@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>负极颗粒快充试验台 · Fast-Charge Bench</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">⚡</div>
+    <div>
+      <h1>负极颗粒快充试验台</h1>
+      <p>球内锂扩散 · 壳层有限体积 · 40 / 80 壳层双档并列（细档 N=80 为准）</p>
+    </div>
+  </div>
+  <div class="status">
+    <span id="health-dot" class="dot dot-unknown" title="服务状态"></span>
+    <span id="health-text">连接中…</span>
+    <span class="sep">|</span>
+    <span id="clock" class="clock">--:--:--</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="col col-left">
+    <div class="card">
+      <div class="card-h">
+        <h2>电芯当前状态</h2>
+        <span class="tag" id="state-tag">N=80 细档</span>
+      </div>
+      <div class="soc-row">
+        <div class="soc-gauge">
+          <canvas id="soc-gauge" width="132" height="132"></canvas>
+          <div class="soc-center">
+            <span id="soc-value" class="soc-num">0.100</span>
+            <span class="soc-cap">SOC</span>
+          </div>
+        </div>
+        <div class="state-meta">
+          <div class="meta-item"><label>复位基准 x₀</label><b id="state-x0">0.10</b></div>
+          <div class="meta-item"><label>表面浓度 x(1)</label><b id="state-surface">0.100</b></div>
+          <div class="meta-item"><label>途中允许窗口</label><b class="mono">[0.02, 0.90]</b></div>
+          <div class="meta-item"><label>持久化</label><b class="ok-text">state.json · 重启保留</b></div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">内部浓度剖面 x(r) <span class="muted">（r=0 球心 → r=1 表面）</span></div>
+        <canvas id="profile-chart" class="chart chart-profile"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>复位电芯为均匀浓度</h2></div>
+      <div class="form-row">
+        <label class="field grow">均匀嵌锂度 x₀
+          <input id="reset-x0" type="number" min="0" max="1" step="0.01" value="0.1">
+        </label>
+        <button id="btn-reset" class="btn btn-primary">复位</button>
+      </div>
+      <p class="hint">复位会用均匀场替换当前浓度场并写入持久化状态；题面算例使用 x₀=0.1 与 0.4。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>提交充放电段 (I, τ)</h2></div>
+      <div class="form-grid">
+        <label class="field">倍率 I（C，放电为负）
+          <input id="seg-I" type="number" step="0.1" value="2">
+        </label>
+        <label class="field">时长 τ（h）
+          <input id="seg-tau" type="number" min="0" step="0.01" value="0.15">
+        </label>
+      </div>
+      <div class="form-row">
+        <button id="btn-segment" class="btn btn-primary">提交并校验窗口</button>
+        <button id="btn-seg-fill" class="btn btn-ghost">填入 2C × 0.15h</button>
+      </div>
+      <div id="seg-feedback" class="feedback" role="status" aria-live="polite"></div>
+      <div class="chart-wrap" id="seg-trace-wrap" hidden>
+        <div class="chart-title">本段表面浓度历程 <span class="muted">（虚线为 0.9 / 0.02 边界）</span></div>
+        <canvas id="seg-chart" class="chart chart-trace"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h2>状态操作记录</h2>
+        <button id="btn-refresh-state" class="btn btn-mini">刷新</button>
+      </div>
+      <div class="log-wrap">
+        <table class="log-table">
+          <thead><tr><th>时间</th><th>操作</th><th>结果 / 参数</th></tr></thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="col col-right">
+    <div class="card plan-card">
+      <div class="card-h">
+        <h2>最快充到目标 SOC 的试算</h2>
+        <span class="tag tag-live">只读试算 · 不改状态</span>
+      </div>
+      <div class="form-grid">
+        <label class="field">倍率上限 Imax（C）
+          <input id="plan-imax" type="number" min="0.1" step="0.1" value="2">
+        </label>
+        <label class="field">目标 SOC
+          <input id="plan-target" type="number" min="0.05" max="1" step="0.01" value="0.8">
+        </label>
+      </div>
+      <div class="form-row">
+        <button id="btn-plan" class="btn btn-accent">从当前状态试算</button>
+        <button id="btn-plan-reset01" class="btn btn-ghost">算例：先复位 0.1 再试算</button>
+      </div>
+
+      <div id="plan-summary" class="plan-summary" hidden>
+        <div class="metric metric-main">
+          <span class="m-label">总时长</span>
+          <span class="m-value"><b id="m-total">–</b><small>h</small></span>
+        </div>
+        <div class="metric">
+          <span class="m-label">转保持时刻</span>
+          <span class="m-value"><b id="m-switch">–</b><small>h</small></span>
+        </div>
+        <div class="metric">
+          <span class="m-label">末倍率</span>
+          <span class="m-value"><b id="m-finalI">–</b><small>C</small></span>
+        </div>
+      </div>
+
+      <div class="grid-panels">
+        <div class="grid-panel" id="panel-40">
+          <div class="gp-h">
+            <span class="gp-badge">40 壳层</span>
+            <span class="muted">对照档</span>
+          </div>
+          <div class="gp-metrics">
+            <div><span>总时长 (h)</span><b id="g40-total">–</b></div>
+            <div><span>转保持 (h)</span><b id="g40-switch">–</b></div>
+            <div><span>末倍率 (C)</span><b id="g40-finalI">–</b></div>
+          </div>
+          <canvas id="chart-40" class="chart chart-sm"></canvas>
+        </div>
+        <div class="grid-panel gp-fine" id="panel-80">
+          <div class="gp-h">
+            <span class="gp-badge gp-badge-fine">80 壳层</span>
+            <span class="fine-note">细档 · 以本档为准</span>
+          </div>
+          <div class="gp-metrics">
+            <div><span>总时长 (h)</span><b id="g80-total">–</b></div>
+            <div><span>转保持 (h)</span><b id="g80-switch">–</b></div>
+            <div><span>末倍率 (C)</span><b id="g80-finalI">–</b></div>
+          </div>
+          <canvas id="chart-80" class="chart chart-sm"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-wrap" id="plan-chart-wrap" hidden>
+        <div class="chart-title">细档调度曲线 <span class="muted">SOC / 表面浓度 / 电流；竖线为转保持时刻</span></div>
+        <canvas id="plan-chart" class="chart chart-plan"></canvas>
+        <div class="legend">
+          <span><i class="lg lg-soc"></i>SOC 体积平均</span>
+          <span><i class="lg lg-xs"></i>表面 x(1)</span>
+          <span><i class="lg lg-I"></i>倍率 I（右轴）</span>
+          <span><i class="lg lg-bound"></i>0.9 / 0.02 边界</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h2>题目验收算例（真实 API 回归）</h2>
+        <button id="btn-accept-all" class="btn btn-mini">运行全部</button>
+      </div>
+      <p class="hint">容差：时长 ±0.002 h、末倍率 ±0.01 C、SOC 与 x₀+累计电量之差 ≤ 1e-9。运行会按序复位/提交，改变当前状态。</p>
+      <div class="table-scroll">
+      <table class="accept-table">
+        <thead><tr><th>#</th><th>算例</th><th>题面期望</th><th>实测</th><th>判定</th></tr></thead>
+        <tbody id="accept-body">
+          <tr data-case="c1">
+            <td>1</td><td>复位 x₀=0.1；Imax=2C；目标 0.8</td>
+            <td>0.446 h / 0.271 h / 0.50 C</td>
+            <td class="got mono">–</td><td class="verdict"><span class="badge badge-wait">待运行</span></td>
+          </tr>
+          <tr data-case="c2">
+            <td>2</td><td>复位 x₀=0.4；2C → 0.8</td>
+            <td>总时长 0.282 h</td>
+            <td class="got mono">–</td><td class="verdict"><span class="badge badge-wait">待运行</span></td>
+          </tr>
+          <tr data-case="c3">
+            <td>3</td><td>复位 0.1 → 提交 2C×0.15h → 试算</td>
+            <td>试算 0.296 h；守恒 ≤1e-9</td>
+            <td class="got mono">–</td><td class="verdict"><span class="badge badge-wait">待运行</span></td>
+          </tr>
+          <tr data-case="c4">
+            <td>4</td><td>复位 0.1 → 提交 3C×0.2h</td>
+            <td>拒收，状态不变</td>
+            <td class="got mono">–</td><td class="verdict"><span class="badge badge-wait">待运行</span></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <div id="accept-summary" class="accept-summary"></div>
+    </div>
+
+    <div class="card doc-card">
+      <div class="card-h"><h2>模型与接口说明</h2></div>
+      <details open>
+        <summary>数值模型与策略</summary>
+        <p>无量纲球 r∈[0,1] 满足 <code>x_t = ½·r⁻²(r²x_r)_r</code>；表面边界 <code>½·x_r = I/3</code>（I 为 C 倍率，放电取负）；<code>SOC = 3∫₀¹ x r² dr</code>。采用 N 壳层有限体积 + 向后欧拉 + Thomas 求解，离散守恒 <code>dSOC/dt = I</code>。最快策略：先以 Imax 恒流，表面触及 0.9 后切换为表面定浓度控制、反解电流并降流，直至 SOC 达目标；返回总时长、转保持时刻与末倍率。N=40 与 N=80 并列计算，以 N=80 为准。</p>
+      </details>
+      <details>
+        <summary>HTTP API（亦可被外部校验脚本调用）</summary>
+        <ul class="api-list">
+          <li><code>GET /api/health</code>、<code>GET /api/state</code></li>
+          <li><code>POST /api/reset</code> <code>{"x0":0.1}</code></li>
+          <li><code>POST /api/segment</code> <code>{"I":2,"tau":0.15}</code> — 越界返回 <code>ok:false, rejected:true</code> 且状态不变</li>
+          <li><code>POST /api/plan</code> <code>{"Imax":2,"target":0.8}</code> — 默认从持久化状态起算；传 <code>{"x0":0.1}</code> 可从均匀场试算；响应含 <code>grid40</code> 与 <code>grid80</code></li>
+          <li><code>GET /api/plan?x0=0.1&amp;Imax=2&amp;target=0.8</code> 同样可用</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>求解核心 C++17（进程峰值 RSS ≈ 10 MiB，限 32 MiB）· Node.js 零依赖服务 · <code>docker compose up --build</code> 启动 · 数据卷 <code>./data</code> 持久化</span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

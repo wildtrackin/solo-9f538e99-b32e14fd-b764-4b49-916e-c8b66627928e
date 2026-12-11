@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "authoritative": "80",
+  "params": {
+    "Imax": 2,
+    "target": 0.8,
+    "lower": 0.02,
+    "upper": 0.9
+  },
+  "result": {
+    "N": 80,
+    "total_h": 0.4462748124419683,
+    "switch_h": 0.2709362289605842,
+    "final_rate_c": 0.5013559842615987,
+    "soc_end": 0.8,
+    "soc_at_switch": 0.6418724579211482,
+    "had_hold": true
+  },
+  "grid40": {
+    "Imax": 2,
+    "N": 40,
+    "cmd": "plan",
+    "finalI": 0.5012733450828983,
+    "hadHold": true,
+    "ok": true,
+    "socAtSwitch": 0.6416777444083958,
+    "socEnd": 0.7999999999999999,
+    "switchTime": 0.270838872204201,
+    "target": 0.8,
+    "total": 0.44628431050602224
+  },
+  "grid80": {
+    "Imax": 2,
+    "N": 80,
+    "cmd": "plan",
+    "finalI": 0.5013559842615987,
+    "hadHold": true,
+    "ok": true,
+    "socAtSwitch": 0.6418724579211482,
+    "socEnd": 0.8,
+    "switchTime": 0.2709362289605842,
+    "target": 0.8,
+    "total": 0.4462748124419683
+  },
+  "traj80_points": 94,
+  "traj80_first": [
+    0,
+    0.10000000000000002,
+    0.10833333333333334,
+    2,
+    0
+  ],
+  "traj80_last": [
+    0.4462748124419683,
+    0.8,
+    0.9,
+    0.5013559842615987,
+    1
+  ]
+}

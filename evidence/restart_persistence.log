@@ -1,0 +1,22 @@
+=== restart persistence test 2026-12-11T05:42:58Z ===
+[1] reset x0=0.1
+    reset -> soc 0.1
+[2] submit accepted segment 2C x 0.15h
+    accepted=True soc=0.400000000000 surface=0.637125
+[3] fingerprint state.json on disk
+    profile sha256: 219f14f9032ca657de0a4021335b591354a961b50be38a617fa66253a67dc040
+    soc: 0.40000000000000585 log entries: 3
+[4] node server PID(s):
+   1162      24 bash            /bin/bash -c source /home/node/.claude/shell-snapshots/snapshot-bash-1796966047057-d7zln6.sh 2>/dev/null || true && shopt -u extglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'rm -rf /tmp/solo-develop.obuATptW/final-data && mkdir -p /tmp/solo-develop.obuATptW/final-data DATA_DIR=/tmp/solo-develop.obuATptW/final-data PORT=8080 node /workspace/server/server.js > /workspace/evidence/server_final.log 2>&1' < /dev/null && pwd -P >| /tmp/solo-develop.obuATptW/tmp/claude-7eaf-cwd
+   1165    1162 node            node /workspace/server/server.js
+
+[5] restarted server with same DATA_DIR; health:
+    ok=True uptime=12s stateExists=True
+[6] GET /api/state after restart (compare fingerprint)
+    profile sha256: 219f14f9032ca657de0a4021335b591354a961b50be38a617fa66253a67dc040
+    before       : 219f14f9032ca657de0a4021335b591354a961b50be38a617fa66253a67dc040
+    MATCH: True
+    soc=0.400000000000 surface=0.637125 log=3 last=segment
+[7] plan from RESTORED state (expect total ~0.2963h)
+    total=0.2963 switch=0.1209 Ifinal=0.5014
+[8] restart persistence test DONE

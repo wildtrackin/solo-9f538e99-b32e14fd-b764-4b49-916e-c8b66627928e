@@ -1,0 +1,75 @@
+{
+  "mode": "core",
+  "target": "/workspace/core/build/solver",
+  "all_pass": true,
+  "checks": [
+    {
+      "case": "c1-grids",
+      "name": "40/80 双档并列且均成功（细档 N=80）",
+      "pass": true,
+      "detail": "N40 total=0.4463 / N80 total=0.4463",
+      "measured": {
+        "n40": 0.44628431050602224,
+        "n80": 0.4462748124419683
+      },
+      "elapsed_s": 0.013
+    },
+    {
+      "case": "c1",
+      "name": "core: 复位0.1 试算",
+      "pass": true,
+      "detail": "total=0.4463 switch=0.2709 Ifinal=0.5014",
+      "measured": {
+        "total": 0.4462748124419683,
+        "switch": 0.2709362289605842,
+        "finalI": 0.5013559842615987
+      },
+      "elapsed_s": 0.013
+    },
+    {
+      "case": "c2",
+      "name": "core: 复位0.4 试算",
+      "pass": true,
+      "detail": "total=0.2821",
+      "measured": {
+        "total": 0.2821345150835811
+      },
+      "elapsed_s": 0.021
+    },
+    {
+      "case": "c3-seg",
+      "name": "core: 2C×0.15h 接受 + 守恒",
+      "pass": true,
+      "detail": "accepted=True socAfter=0.400000 err=5.83e-15",
+      "measured": {
+        "balanceErr": 5.828670879282072e-15
+      },
+      "elapsed_s": 0.025
+    },
+    {
+      "case": "c3",
+      "name": "core: 预充后试算 0.296",
+      "pass": true,
+      "detail": "total=0.2963",
+      "measured": {
+        "total": 0.2962748124419797
+      },
+      "elapsed_s": 0.032
+    },
+    {
+      "case": "c4",
+      "name": "core: 3C×0.2h 拒收",
+      "pass": true,
+      "detail": "accepted=False max=1.0736 cross=0.1484",
+      "measured": {
+        "surfaceMax": 1.073570213185133
+      },
+      "elapsed_s": 0.038
+    }
+  ],
+  "tolerances": {
+    "time_h": 0.002,
+    "rate_c": 0.01,
+    "balance": 1e-09
+  }
+}

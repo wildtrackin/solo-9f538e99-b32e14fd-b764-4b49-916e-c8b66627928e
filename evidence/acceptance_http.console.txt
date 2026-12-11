@@ -1,0 +1,13 @@
+acceptance run at 2026-12-11 05:49:48 output=/workspace/evidence/acceptance_http
+mode=http target=http://127.0.0.1:8080
+health: {"ok": true, "service": "fast-charge-bench", "core": {"bin": "/workspace/core/build/solver", "available": true, "language": "C++17"}, "grids": [40, 80], "canonicalGrid": 80, "defaults": {"Imax": 2, "target": 0.8, "lower": 0.02, "upper": 0.9
+[PASS] c1-grids 40/80 双档并列且均成功（细档 N=80） :: N40 total=0.4463 / N80 total=0.4463
+[PASS] c1 复位0.1 + 2C上限 + 目标0.8 :: total=0.4463 (期望0.446±0.002)  switch=0.2709 (期望0.271±0.002)  Ifinal=0.5014 (期望0.50±0.01)
+[PASS] c2 复位0.4 + 2C -> 0.8 :: total=0.2821 (期望0.282±0.002)  switch=0.1341 Ifinal=0.5101
+[PASS] c3-seg 2C×0.15h 段被接受 :: accepted=True socAfter=0.40000000000000585 balanceErr=5.83e-15
+[PASS] c3-balance SOC = x0 + 累计电量 (≤1e-9) :: |SOC_after - (x0 + I*tau)| = 5.829e-15
+[PASS] c3 预充 2C×0.15h 后从当前状态试算 :: total=0.2963 (期望0.296±0.002) switch=0.1209 Ifinal=0.5014
+[PASS] c4 3C×0.2h 被拒且状态不变 :: rejected=True reason=surface_above_upper surfaceMax=1.0736 cross=0.1483598261300357 stateUnchanged=True
+state file on server: /tmp/solo-develop.obuATptW/final-data/state.json
+
+ALL ACCEPTANCE CHECKS PASSED

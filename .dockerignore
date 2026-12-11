@@ -1,0 +1,12 @@
+.git
+.gitignore
+core/build/
+data/
+evidence/
+test/
+*.log
+npm-debug.log*
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store

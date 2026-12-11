@@ -1,0 +1,16 @@
+{
+  "name": "fast-charge-bench",
+  "version": "1.0.0",
+  "description": "Negative-electrode spherical-particle fast-charge scheduling bench (C++ solver core + Node web UI + Docker Compose)",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "core:build": "make -C core",
+    "core:selftest": "./core/build/solver --selftest",
+    "test:acceptance": "python3 -I test/acceptance.py --url http://127.0.0.1:8080"
+  },
+  "license": "MIT"
+}

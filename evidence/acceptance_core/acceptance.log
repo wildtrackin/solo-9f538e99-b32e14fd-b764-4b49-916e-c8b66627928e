@@ -1,0 +1,9 @@
+acceptance run at 2026-12-11 05:49:40 output=/workspace/evidence/acceptance_core
+mode=core target=/workspace/core/build/solver
+core: /workspace/core/build/solver available=True
+[PASS] c1-grids 40/80 双档并列且均成功（细档 N=80） :: N40 total=0.4463 / N80 total=0.4463
+[PASS] c1 core: 复位0.1 试算 :: total=0.4463 switch=0.2709 Ifinal=0.5014
+[PASS] c2 core: 复位0.4 试算 :: total=0.2821
+[PASS] c3-seg core: 2C×0.15h 接受 + 守恒 :: accepted=True socAfter=0.400000 err=5.83e-15
+[PASS] c3 core: 预充后试算 0.296 :: total=0.2963
+[PASS] c4 core: 3C×0.2h 拒收 :: accepted=False max=1.0736 cross=0.1484

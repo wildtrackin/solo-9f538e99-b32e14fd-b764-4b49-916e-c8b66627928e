@@ -1,0 +1,37 @@
+# C++ solver core self-test (final shipped build)
+# date: 2026-12-11T05:49:40Z
+# build: g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -static-libgcc -static-libstdc++
+# ldd:
+#   	linux-vdso.so.1 (0x00007c45ff7e2000)
+#   	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007c45ff4df000)
+#   	/lib64/ld-linux-x86-64.so.2 (0x00007c45ff7e4000)
+fast-charge solver self-test (reference scenarios)
+
+[shells N=40]
+  reset x0=0.1 plan : total=0.4463 h  switch=0.2708 h  Ifinal=0.5013 C  soc=0.8000
+    PASS total got=0.44628 expected~0.44600 +-0.00200
+    PASS switch got=0.27084 expected~0.27100 +-0.00200
+    PASS Ifinal got=0.50127 expected~0.50000 +-0.01000
+  reset x0=0.4 plan : total=0.2821 h  switch=0.1340  Ifinal=0.5100
+    PASS total got=0.28213 expected~0.282 +-0.002
+  precharge 2C*0.15 : accepted=yes smax=0.6373 balanceErr=2.9421e-15
+  plan after        : total=0.2963 h (expect ~0.296)
+    PASS total got=0.29628 expected~0.296 +-0.002; charge balance <=1e-9
+  3C*0.2 segment    : accepted=NO smax=1.0739 crossTime=0.1483 h
+    PASS rejection (surface exceeds 0.9)
+
+[shells N=80]
+  reset x0=0.1 plan : total=0.4463 h  switch=0.2709 h  Ifinal=0.5014 C  soc=0.8000
+    PASS total got=0.44627 expected~0.44600 +-0.00200
+    PASS switch got=0.27094 expected~0.27100 +-0.00200
+    PASS Ifinal got=0.50136 expected~0.50000 +-0.01000
+  reset x0=0.4 plan : total=0.2821 h  switch=0.1341  Ifinal=0.5101
+    PASS total got=0.28213 expected~0.282 +-0.002
+  precharge 2C*0.15 : accepted=yes smax=0.6371 balanceErr=5.8287e-15
+  plan after        : total=0.2963 h (expect ~0.296)
+    PASS total got=0.29627 expected~0.296 +-0.002; charge balance <=1e-9
+  3C*0.2 segment    : accepted=NO smax=1.0736 crossTime=0.1484 h
+    PASS rejection (surface exceeds 0.9)
+
+ALL SELF-TEST CHECKS PASSED
+selftest_exit=0

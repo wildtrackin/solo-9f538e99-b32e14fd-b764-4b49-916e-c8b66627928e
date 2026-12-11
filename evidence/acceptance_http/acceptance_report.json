@@ -1,0 +1,86 @@
+{
+  "mode": "http",
+  "target": "http://127.0.0.1:8080",
+  "all_pass": true,
+  "checks": [
+    {
+      "case": "c1-grids",
+      "name": "40/80 双档并列且均成功（细档 N=80）",
+      "pass": true,
+      "detail": "N40 total=0.4463 / N80 total=0.4463",
+      "measured": {
+        "n40": 0.44628431050602224,
+        "n80": 0.4462748124419683
+      },
+      "elapsed_s": 0.023
+    },
+    {
+      "case": "c1",
+      "name": "复位0.1 + 2C上限 + 目标0.8",
+      "pass": true,
+      "detail": "total=0.4463 (期望0.446±0.002)  switch=0.2709 (期望0.271±0.002)  Ifinal=0.5014 (期望0.50±0.01)",
+      "measured": {
+        "total": 0.4462748124419683,
+        "switch": 0.2709362289605842,
+        "finalI": 0.5013559842615987
+      },
+      "elapsed_s": 0.023
+    },
+    {
+      "case": "c2",
+      "name": "复位0.4 + 2C -> 0.8",
+      "pass": true,
+      "detail": "total=0.2821 (期望0.282±0.002)  switch=0.1341 Ifinal=0.5101",
+      "measured": {
+        "total": 0.2821345150835811
+      },
+      "elapsed_s": 0.034
+    },
+    {
+      "case": "c3-seg",
+      "name": "2C×0.15h 段被接受",
+      "pass": true,
+      "detail": "accepted=True socAfter=0.40000000000000585 balanceErr=5.83e-15",
+      "measured": {
+        "balanceErr": 5.828670879282072e-15
+      },
+      "elapsed_s": 0.05
+    },
+    {
+      "case": "c3-balance",
+      "name": "SOC = x0 + 累计电量 (≤1e-9)",
+      "pass": true,
+      "detail": "|SOC_after - (x0 + I*tau)| = 5.829e-15",
+      "measured": {
+        "err": 5.828670879282072e-15
+      },
+      "elapsed_s": 0.05
+    },
+    {
+      "case": "c3",
+      "name": "预充 2C×0.15h 后从当前状态试算",
+      "pass": true,
+      "detail": "total=0.2963 (期望0.296±0.002) switch=0.1209 Ifinal=0.5014",
+      "measured": {
+        "total": 0.2962748124419797
+      },
+      "elapsed_s": 0.063
+    },
+    {
+      "case": "c4",
+      "name": "3C×0.2h 被拒且状态不变",
+      "pass": true,
+      "detail": "rejected=True reason=surface_above_upper surfaceMax=1.0736 cross=0.1483598261300357 stateUnchanged=True",
+      "measured": {
+        "surfaceMax": 1.073570213185133,
+        "crossTime": 0.1483598261300357
+      },
+      "elapsed_s": 0.077
+    }
+  ],
+  "tolerances": {
+    "time_h": 0.002,
+    "rate_c": 0.01,
+    "balance": 1e-09
+  }
+}

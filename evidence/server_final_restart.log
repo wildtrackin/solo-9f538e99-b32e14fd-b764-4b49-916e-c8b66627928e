@@ -1,0 +1,14 @@
+==============================================================
+ Fast-charge bench listening on http://0.0.0.0:8080
+ web root : /workspace/web
+ data dir : /tmp/solo-develop.obuATptW/final-data (state.json persists across restarts)
+ C++ core : /workspace/core/build/solver [found]
+ grids    : 40 / 80 shells (fine N=80 authoritative)
+==============================================================
+[server] handler error: Error: invalid JSON body: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+    at IncomingMessage.<anonymous> (/workspace/server/server.js:236:32)
+    at IncomingMessage.emit (node:events:519:28)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+[server] received SIGTERM, shutting down

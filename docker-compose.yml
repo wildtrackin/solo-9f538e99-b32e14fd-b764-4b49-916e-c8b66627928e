@@ -1,0 +1,41 @@
+# Fast-charge bench - one-command launch.
+#   docker compose up --build
+#   open http://localhost:8080
+#
+# The cell state (N=80 concentration field + operation log) is persisted in
+# ./data/state.json on the host, so `docker compose restart` and even
+# `docker compose down && docker compose up` keep the stored cell state.
+
+services:
+  fast-charge-bench:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fast-charge-bench:1.0.0
+    container_name: fast-charge-bench
+    # The bind-mounted ./data directory is created/owned by the host; running
+    # as root inside this local bench guarantees state.json is always writable.
+    # (The image itself defaults to the non-root `node` user for plain `docker run`.)
+    user: "0:0"
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      HOST: "0.0.0.0"
+      DATA_DIR: "/app/data"
+      CORE_BIN: "/app/core/solver"
+      NODE_ENV: "production"
+    volumes:
+      # Transparent host-side persistence: ./data/state.json survives restarts.
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "const http=require('http');const req=http.get('http://127.0.0.1:8080/api/health',r=>{process.exit(r.statusCode===200?0:1)});req.on('error',()=>process.exit(1));req.setTimeout(5000,()=>process.exit(1));"
+      interval: 10s
+      timeout: 6s
+      start_period: 6s
+      retries: 6
